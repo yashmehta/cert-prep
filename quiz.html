@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz — Cert Prep</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0070d2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cert Prep">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="page-header-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-7 10 7M6 21V10"/><path d="M18 21V10M10 21v-5a2 2 0 0 1 4 0v5"/></svg>
+        </div>
+        <div>
+          <div class="cert-title-text" id="cert-title">Loading…</div>
+          <div class="page-header-sub" id="cert-sub"></div>
+        </div>
+      </div>
+      <div class="page-header-actions">
+        <a id="btn-exam-mode" href="#" class="btn-exam-link">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Exam mode
+        </a>
+        <a href="index.html" class="btn-back">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          All certs
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-inner">
+
+<div class="scoreboard">
+        <span class="score-label">Score</span>
+        <span class="scoreboard-divider">|</span>
+        <span class="score-correct"><span id="score-correct">0</span> correct</span>
+        <span class="scoreboard-divider">·</span>
+        <span class="score-wrong"><span id="score-wrong">0</span> wrong</span>
+        <span class="scoreboard-divider">·</span>
+        <span class="score-pct"><span id="score-pct">—</span></span>
+        <button class="btn-toolbar btn-danger" onclick="resetScore()" title="Reset progress">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <button class="btn-toolbar" id="btn-wrong" onclick="toggleWrongFilter()" title="Show only incorrect answers">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span>Wrong only</span>
+      </button>
+
+      <button class="btn-toolbar" id="btn-flagged" onclick="toggleFlagFilter()" title="Show bookmarked questions">
+        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>Flagged</span>
+      </button>
+
+      <button class="btn-toolbar" onclick="shuffleQuestions()" title="Randomise order">
+        <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        <span>Shuffle</span>
+      </button>
+
+      <button class="btn-toolbar" onclick="revealAll()" title="Reveal all answers">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Reveal all</span>
+      </button>
+
+      <button class="btn-toolbar" onclick="hideAll()" title="Hide all answers">
+        <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span>Hide all</span>
+      </button>
+
+      <button class="btn-toolbar btn-icon-only" id="dark-toggle" onclick="toggleDark()" title="Toggle dark mode">
+        <svg id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progress-label">0 / 0</span>
+  </div>
+
+  <div class="container">
+    <div id="questions-wrap"></div>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <p>No questions match your filter.</p>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- SVG icon defs (reusable check / x for result badges) -->
+  <svg style="display:none">
+    <symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="ico-x"     viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </svg>
+
+  <script src="assets/app.js"></script>
+  <script>
+    // ---- State ----------------------------------------------------------------
+    var certSlug         = new URLSearchParams(location.search).get('cert') || '';
+    var allQuestions     = [];
+    var orderedQuestions = [];
+    var progress         = {};
+    var scoreCorrect     = 0;
+    var scoreWrong       = 0;
+    var flagged          = {};
+    var showWrongOnly    = false;
+    var showFlaggedOnly  = false;
+
+    // ---- Boot -----------------------------------------------------------------
+    initTheme();
+    syncDarkIcon();
+
+    if (certSlug) {
+      document.getElementById('btn-exam-mode').href = 'exam.html?cert=' + encodeURIComponent(certSlug);
+    }
+
+    if (!certSlug) {
+      document.getElementById('cert-title').textContent = 'No certification selected';
+    } else {
+      fetch('data/' + encodeURIComponent(certSlug) + '/questions.json')
+        .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(data) {
+          document.title = data.name + ' — Cert Prep';
+          document.getElementById('cert-title').textContent = data.name;
+          document.getElementById('cert-sub').textContent   = data.total + ' questions · personal study use only';
+          allQuestions     = data.questions;
+          orderedQuestions = allQuestions.slice();
+          progress = loadCertProgress(certSlug);
+          flagged  = JSON.parse(localStorage.getItem('fcpwa_flags_' + certSlug) || '{}');
+          rebuildScoreFromProgress();
+          renderAll();
+          if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+        })
+        .catch(function() {
+          document.getElementById('cert-title').textContent = 'Could not load questions';
+          document.getElementById('cert-sub').textContent   = 'Run a local server: python3 -m http.server 3000';
+        });
+    }
+
+    // ---- Dark mode ------------------------------------------------------------
+    function syncDarkIcon() {
+      var dark = getTheme() === 'dark';
+      var moon = document.getElementById('icon-moon');
+      var sun  = document.getElementById('icon-sun');
+      if (moon) moon.style.display = dark ? 'none' : '';
+      if (sun)  sun.style.display  = dark ? '' : 'none';
+    }
+    function toggleDark() {
+      setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+      syncDarkIcon();
+    }
+
+    // ---- Render ---------------------------------------------------------------
+    function renderAll() {
+      var wrap = document.getElementById('questions-wrap');
+      wrap.innerHTML = '';
+      orderedQuestions.forEach(function(q, idx) { wrap.appendChild(buildCard(q, idx)); });
+      applyAllSavedResults();
+      updateStats();
+      updateProgressBar();
+    }
+
+    function buildCard(q, idx) {
+      var card = document.createElement('div');
+      card.className = 'q-card';
+      card.setAttribute('data-id', q.id);
+
+      // Header
+      var hdr = document.createElement('div');
+      hdr.className = 'q-card-header';
+      hdr.innerHTML =
+        '<span class="q-label-text">Question ' + (idx + 1) + '</span>' +
+        '<button class="flag-btn' + (flagged[q.id] ? ' flagged' : '') + '" ' +
+          'onclick="toggleFlag(this,\'' + q.id + '\')" title="Bookmark">' +
+          '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+        '</button>';
+      card.appendChild(hdr);
+
+      // Body
+      var body = document.createElement('div');
+      body.className = 'q-card-body';
+
+      // Question
+      var qText = document.createElement('div');
+      qText.className = 'qa-question';
+      qText.textContent = q.question;
+      body.appendChild(qText);
+
+      // Options
+      var opts = document.createElement('div');
+      opts.className = 'qa-options';
+      var inputType = q.type === 'multiple' ? 'checkbox' : 'radio';
+      q.options.forEach(function(opt) {
+        var lbl = document.createElement('label');
+        lbl.innerHTML =
+          '<input type="' + inputType + '" name="q_' + q.id + '" class="option_' + opt.key + '" value="' + opt.key + '">' +
+          '<span><strong>' + opt.key + '.</strong> ' + escHtml(opt.text) + '</span>';
+        opts.appendChild(lbl);
+      });
+      body.appendChild(opts);
+
+      // Reveal button
+      var btnRow = document.createElement('div');
+      btnRow.className = 'btn-answer-row';
+      var revealBtn = document.createElement('button');
+      revealBtn.className = 'btn-reveal';
+      revealBtn.innerHTML =
+        '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
+        'Show answer' + (q.type === 'multiple' ? 's' : '') + ' &amp; explanation';
+      revealBtn.onclick = function() { reveal(this, q); };
+      btnRow.appendChild(revealBtn);
+      body.appendChild(btnRow);
+
+      // Answer block
+      var ansBlock = document.createElement('div');
+      ansBlock.className = 'qa-answerexp';
+      ansBlock.innerHTML =
+        '<div class="answer-correct-label">Correct Answer: <span class="correct-answer-letter">' +
+          q.correct.join(', ') + '</span></div>' +
+        '<div class="qa_explanation">' + escHtml(q.explanation) + '</div>';
+      body.appendChild(ansBlock);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ---- Reveal ---------------------------------------------------------------
+    function reveal(btn, q) {
+      var card     = btn.closest('.q-card');
+      var hdr      = card.querySelector('.q-card-header');
+      var opts     = card.querySelector('.qa-options');
+      var ansExp   = card.querySelector('.qa-answerexp');
+      var corrects = q.correct.map(function(c){ return c.toUpperCase(); }).sort();
+      var labelEl  = hdr.querySelector('.q-label-text');
+
+      var selected = [];
+      opts.querySelectorAll('input:checked').forEach(function(inp) {
+        selected.push(inp.value.toUpperCase());
+      });
+      selected.sort();
+
+      var isCorrect = selected.length > 0 &&
+        selected.length === corrects.length &&
+        selected.every(function(s, i){ return s === corrects[i]; });
+
+      if (selected.length > 0) {
+        var labelText = labelEl.textContent;
+        if (isCorrect) {
+          scoreCorrect++;
+          hdr.classList.add('result-correct');
+          labelEl.innerHTML = labelText +
+            ' <span class="result-badge"><svg viewBox="0 0 24 24"><use href="#ico-check"/></svg></span>';
+        } else {
+          scoreWrong++;
+          hdr.classList.add('result-wrong');
+          labelEl.innerHTML = labelText +
+            ' <span class="result-badge"><svg viewBox="0 0 24 24"><use href="#ico-x"/></svg></span>';
+        }
+        updateScoreboard();
+        updateProgressBar();
+        progress[q.id] = { selected: selected, corrects: corrects, isCorrect: isCorrect };
+        saveCertProgress(certSlug, progress);
+      }
+
+      corrects.forEach(function(letter) {
+        var inp = opts.querySelector('.option_' + letter);
+        if (inp) inp.closest('label').classList.add('correct-option');
+      });
+      selected.forEach(function(letter) {
+        if (corrects.indexOf(letter) === -1) {
+          var inp = opts.querySelector('.option_' + letter);
+          if (inp) inp.closest('label').classList.add('wrong-option');
+        }
+      });
+
+      ansExp.classList.add('visible');
+      btn.style.display = 'none';
+    }
+
+    // ---- Restore --------------------------------------------------------------
+    function rebuildScoreFromProgress() {
+      scoreCorrect = 0; scoreWrong = 0;
+      Object.values(progress).forEach(function(p) {
+        if (p.isCorrect) scoreCorrect++; else scoreWrong++;
+      });
+    }
+
+    function applyAllSavedResults() {
+      document.querySelectorAll('.q-card').forEach(function(card) {
+        var p = progress[card.getAttribute('data-id')];
+        if (p) applySavedResult(card, p);
+      });
+      updateScoreboard();
+    }
+
+    function applySavedResult(card, p) {
+      var hdr    = card.querySelector('.q-card-header');
+      var opts   = card.querySelector('.qa-options');
+      var ansExp = card.querySelector('.qa-answerexp');
+      var btn    = card.querySelector('.btn-reveal');
+      var labelEl = hdr.querySelector('.q-label-text');
+      var labelText = labelEl.textContent;
+
+      p.selected.forEach(function(letter) {
+        var inp = opts.querySelector('.option_' + letter);
+        if (inp) inp.checked = true;
+      });
+
+      if (p.isCorrect) {
+        hdr.classList.add('result-correct');
+        labelEl.innerHTML = labelText +
+          ' <span class="result-badge"><svg viewBox="0 0 24 24"><use href="#ico-check"/></svg></span>';
+      } else {
+        hdr.classList.add('result-wrong');
+        labelEl.innerHTML = labelText +
+          ' <span class="result-badge"><svg viewBox="0 0 24 24"><use href="#ico-x"/></svg></span>';
+      }
+
+      p.corrects.forEach(function(letter) {
+        var inp = opts.querySelector('.option_' + letter);
+        if (inp) inp.closest('label').classList.add('correct-option');
+      });
+      p.selected.forEach(function(letter) {
+        if (p.corrects.indexOf(letter) === -1) {
+          var inp = opts.querySelector('.option_' + letter);
+          if (inp) inp.closest('label').classList.add('wrong-option');
+        }
+      });
+
+      ansExp.classList.add('visible');
+      if (btn) btn.style.display = 'none';
+    }
+
+    // ---- Scoreboard -----------------------------------------------------------
+    function updateScoreboard() {
+      document.getElementById('score-correct').textContent = scoreCorrect;
+      document.getElementById('score-wrong').textContent   = scoreWrong;
+      var total = scoreCorrect + scoreWrong;
+      document.getElementById('score-pct').textContent =
+        total > 0 ? Math.round((scoreCorrect / total) * 100) + '%' : '—';
+    }
+
+    function updateProgressBar() {
+      var total = allQuestions.length;
+      var done  = Object.keys(progress).length;
+      var pct   = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = done + ' / ' + total;
+    }
+
+    // ---- Stats ----------------------------------------------------------------
+    function updateStats() {
+      var visible = document.querySelectorAll('.q-card:not(.hidden)').length;
+      document.getElementById('empty-state').style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    // ---- Filters --------------------------------------------------------------
+    function applyFilters() {
+      document.querySelectorAll('.q-card').forEach(function(card) {
+        var qId = card.getAttribute('data-id');
+        var matchWrong = !showWrongOnly  || (progress[qId] && !progress[qId].isCorrect);
+        var matchFlag  = !showFlaggedOnly || flagged[qId];
+        card.classList.toggle('hidden', !(matchWrong && matchFlag));
+      });
+      updateStats();
+    }
+
+    function toggleWrongFilter() {
+      showWrongOnly = !showWrongOnly;
+      showFlaggedOnly = false;
+      document.getElementById('btn-wrong').classList.toggle('active', showWrongOnly);
+      document.getElementById('btn-flagged').classList.remove('active');
+      applyFilters();
+      if (showWrongOnly) {
+        var cnt = document.querySelectorAll('.q-card:not(.hidden)').length;
+        showToast(cnt + ' incorrect question' + (cnt !== 1 ? 's' : ''));
+      }
+    }
+
+    function toggleFlagFilter() {
+      showFlaggedOnly = !showFlaggedOnly;
+      showWrongOnly = false;
+      document.getElementById('btn-flagged').classList.toggle('active', showFlaggedOnly);
+      document.getElementById('btn-wrong').classList.remove('active');
+      applyFilters();
+      if (showFlaggedOnly) {
+        var cnt = document.querySelectorAll('.q-card:not(.hidden)').length;
+        showToast(cnt + ' flagged question' + (cnt !== 1 ? 's' : ''));
+      }
+    }
+
+
+    // ---- Shuffle --------------------------------------------------------------
+    function shuffleQuestions() {
+      for (var i = orderedQuestions.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = orderedQuestions[i]; orderedQuestions[i] = orderedQuestions[j]; orderedQuestions[j] = tmp;
+      }
+      renderAll();
+      showToast('Questions shuffled');
+    }
+
+    // ---- Reveal / Hide all ----------------------------------------------------
+    function revealAll() {
+      document.querySelectorAll('.q-card:not(.hidden)').forEach(function(card) {
+        var btn = card.querySelector('.btn-reveal');
+        if (btn && btn.style.display !== 'none') {
+          var q = allQuestions.find(function(q) { return q.id === card.getAttribute('data-id'); });
+          if (q) reveal(btn, q);
+        }
+      });
+    }
+
+    function hideAll() {
+      document.querySelectorAll('.q-card').forEach(function(card) {
+        var hdr     = card.querySelector('.q-card-header');
+        var opts    = card.querySelector('.qa-options');
+        var ansExp  = card.querySelector('.qa-answerexp');
+        var btn     = card.querySelector('.btn-reveal');
+        var labelEl = hdr.querySelector('.q-label-text');
+
+        hdr.classList.remove('result-correct', 'result-wrong');
+        labelEl.textContent = labelEl.textContent;
+        opts.querySelectorAll('label').forEach(function(l) { l.classList.remove('correct-option','wrong-option'); });
+        opts.querySelectorAll('input').forEach(function(i) { i.checked = false; });
+        ansExp.classList.remove('visible');
+        if (btn) btn.style.display = '';
+      });
+    }
+
+    // ---- Reset ----------------------------------------------------------------
+    function resetScore() {
+      if (!confirm('Reset all progress for this certification? This cannot be undone.')) return;
+      scoreCorrect = 0; scoreWrong = 0;
+      progress = {};
+      clearCertProgress(certSlug);
+      updateScoreboard();
+      updateProgressBar();
+      hideAll();
+      showWrongOnly = false; showFlaggedOnly = false;
+      document.getElementById('btn-wrong').classList.remove('active');
+      document.getElementById('btn-flagged').classList.remove('active');
+      applyFilters();
+      showToast('Progress cleared');
+    }
+
+    // ---- Flag -----------------------------------------------------------------
+    function toggleFlag(btn, qId) {
+      if (flagged[qId]) { delete flagged[qId]; btn.classList.remove('flagged'); }
+      else { flagged[qId] = true; btn.classList.add('flagged'); }
+      localStorage.setItem('fcpwa_flags_' + certSlug, JSON.stringify(flagged));
+      if (showFlaggedOnly) applyFilters();
+    }
+  </script>
+</body>
+</html>

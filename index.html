@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cert Prep</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0070d2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cert Prep">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+  <nav class="landing-nav">
+    <div class="landing-nav-inner">
+      <div class="landing-brand">
+        <div class="brand-dot">
+          <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-7 10 7M6 21V10"/><path d="M18 21V10M10 21v-5a2 2 0 0 1 4 0v5"/></svg>
+        </div>
+        Cert Prep
+      </div>
+      <button class="btn-toolbar btn-icon-only" id="dark-toggle" onclick="toggleDark()" title="Toggle dark mode">
+        <svg id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="landing-hero">
+    <h1>Practice. Learn. Pass.</h1>
+    <p>Salesforce certification question bank — study at your own pace, on any device.</p>
+  </div>
+
+  <div class="landing-body">
+    <div class="landing-section-title">Available certifications</div>
+    <div class="cert-grid" id="cert-grid">
+      <div class="no-certs">Loading certifications…</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    initTheme();
+
+    function syncDarkIcons() {
+      var dark = getTheme() === 'dark';
+      var moon = document.getElementById('icon-moon');
+      var sun  = document.getElementById('icon-sun');
+      if (moon) moon.style.display = dark ? 'none' : '';
+      if (sun)  sun.style.display  = dark ? '' : 'none';
+    }
+
+    function toggleDark() {
+      setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+      syncDarkIcons();
+    }
+
+    syncDarkIcons();
+
+    function initials(name) {
+      return name.split(' ').filter(Boolean).slice(0, 2).map(function(w) { return w[0]; }).join('').toUpperCase();
+    }
+
+    fetch('data/index.json')
+      .then(function(r) { return r.json(); })
+      .then(function(index) {
+        var grid = document.getElementById('cert-grid');
+        if (!index.certs || !index.certs.length) {
+          grid.innerHTML = '<div class="no-certs">No certifications found.<br>Run <code>node scripts/extract.js</code> to generate data.</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        index.certs.forEach(function(cert) {
+          var prog     = loadCertProgress(cert.slug);
+          var answered = Object.keys(prog).length;
+          var correct  = Object.values(prog).filter(function(p) { return p.isCorrect; }).length;
+          var pct      = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+          var fillPct  = answered > 0 ? Math.round((answered / cert.total) * 100) : 0;
+
+          var card = document.createElement('a');
+          card.className = 'cert-card';
+          card.href = 'quiz.html?cert=' + encodeURIComponent(cert.slug);
+          card.innerHTML =
+            '<div class="cert-card-top">' +
+              '<div class="cert-avatar">' + initials(cert.name) + '</div>' +
+              '<div class="cert-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>' +
+            '</div>' +
+            '<h2>' + cert.name + '</h2>' +
+            '<p class="cert-card-desc">' + (cert.description || cert.total + ' practice questions') + '</p>' +
+            '<div class="cert-card-footer">' +
+              '<span class="cert-pill">' + cert.total + ' questions</span>' +
+              (answered > 0
+                ? '<span class="cert-pill has-progress">' + answered + ' answered &middot; ' + pct + '%</span>'
+                : '<span class="cert-pill">Not started</span>') +
+            '</div>' +
+            (answered > 0
+              ? '<div class="cert-progress-bar"><div class="cert-progress-fill" style="width:' + fillPct + '%"></div></div>'
+              : '');
+          grid.appendChild(card);
+        });
+      })
+      .catch(function() {
+        document.getElementById('cert-grid').innerHTML =
+          '<div class="no-certs">Could not load certifications.<br>' +
+          'If running locally, use: <code>python3 -m http.server 3000</code></div>';
+      });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  </script>
+</body>
+</html>

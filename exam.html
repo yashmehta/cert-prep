@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam — Cert Prep</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0070d2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cert Prep">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+  <!-- ===== CONFIG VIEW ===== -->
+  <div id="view-config">
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div class="page-header-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-7 10 7M6 21V10"/><path d="M18 21V10M10 21v-5a2 2 0 0 1 4 0v5"/></svg>
+          </div>
+          <div>
+            <div class="cert-title-text" id="cfg-cert-title">Loading…</div>
+            <div class="page-header-sub" id="cfg-cert-sub"></div>
+          </div>
+        </div>
+        <div class="page-header-actions">
+          <a id="cfg-back-link" href="quiz.html" class="btn-back">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            Study mode
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="max-width:520px; padding-top:40px">
+      <div class="exam-config-card">
+        <div class="exam-config-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <h2 class="exam-config-title">Exam Mode</h2>
+        <p class="exam-config-desc">Answer all questions without seeing the correct answers. Submit when done to see your results.</p>
+
+        <div class="cfg-field">
+          <div class="cfg-field-header">
+            <label for="cfg-questions">Number of questions</label>
+            <span class="cfg-value-badge" id="cfg-questions-label">60</span>
+          </div>
+          <input type="range" id="cfg-questions" class="cfg-slider" min="10" max="175" value="60"
+            oninput="document.getElementById('cfg-questions-label').textContent=this.value">
+          <div class="cfg-slider-minmax">
+            <span>10</span><span id="cfg-slider-max">175</span>
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <div class="cfg-field-header">
+            <label for="cfg-time">Time limit</label>
+            <span class="cfg-value-badge" id="cfg-time-label">105 min</span>
+          </div>
+          <div class="cfg-time-row">
+            <input type="number" id="cfg-time" class="cfg-number-input" value="105" min="5" max="300"
+              oninput="document.getElementById('cfg-time-label').textContent=this.value+' min'">
+            <span class="cfg-unit">minutes</span>
+          </div>
+        </div>
+
+        <button class="btn-start-exam" onclick="startExam()">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAM VIEW ===== -->
+  <div id="view-exam" style="display:none">
+    <div class="exam-top-bar">
+      <div class="exam-top-inner">
+        <div class="exam-top-left">
+          <div class="exam-timer" id="exam-timer">1:45:00</div>
+          <div class="exam-top-label">remaining</div>
+        </div>
+        <div class="exam-top-center">
+          <div class="exam-answered" id="exam-answered">0 / 60 answered</div>
+          <div class="exam-top-bar-track">
+            <div class="exam-top-bar-fill" id="exam-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <button class="btn-submit-exam" onclick="submitExam(false)">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="exam-questions-wrap"></div>
+  </div>
+
+  <!-- ===== RESULTS VIEW ===== -->
+  <div id="view-results" style="display:none">
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div class="page-header-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-7 10 7M6 21V10"/><path d="M18 21V10M10 21v-5a2 2 0 0 1 4 0v5"/></svg>
+          </div>
+          <div>
+            <div class="cert-title-text" id="res-cert-title">Results</div>
+            <div class="page-header-sub" id="res-cert-sub"></div>
+          </div>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn-back" onclick="retakeExam()">
+            <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+            Retake
+          </button>
+          <a id="res-study-link" href="quiz.html" class="btn-back">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Study mode
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="results-summary" id="results-summary"></div>
+      <div class="results-section-title">Question review</div>
+      <div id="results-questions-wrap"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <svg style="display:none">
+    <symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="ico-x"     viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </svg>
+
+  <script src="assets/app.js"></script>
+  <script>
+    var certSlug      = new URLSearchParams(location.search).get('cert') || '';
+    var allQuestions  = [];
+    var examQuestions = [];
+    var secondsLeft   = 0;
+    var timerInterval = null;
+    var PASS_PCT      = 65;
+    var examStartSecs = 0;
+
+    initTheme();
+    syncDarkIcon();
+
+    if (certSlug) {
+      var studyUrl = 'quiz.html?cert=' + encodeURIComponent(certSlug);
+      document.getElementById('cfg-back-link').href  = studyUrl;
+      document.getElementById('res-study-link').href = studyUrl;
+
+      fetch('data/' + encodeURIComponent(certSlug) + '/questions.json')
+        .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(data) {
+          allQuestions = data.questions;
+          var title = data.name;
+          document.title = 'Exam — ' + title;
+          document.getElementById('cfg-cert-title').textContent = title;
+          document.getElementById('cfg-cert-sub').textContent   = data.total + ' questions available';
+          document.getElementById('res-cert-title').textContent = title;
+
+          var maxQ = allQuestions.length;
+          var defQ = Math.min(60, maxQ);
+          var slider = document.getElementById('cfg-questions');
+          slider.max   = maxQ;
+          slider.value = defQ;
+          document.getElementById('cfg-questions-label').textContent = defQ;
+          document.getElementById('cfg-slider-max').textContent = maxQ;
+        })
+        .catch(function() {
+          document.getElementById('cfg-cert-title').textContent = 'Could not load questions';
+        });
+    }
+
+    // ---- Dark mode -----------------------------------------------------------
+    function syncDarkIcon() {}  // no toggle on exam pages (keep it simple)
+
+    // ---- Start ---------------------------------------------------------------
+    function startExam() {
+      var numQ   = parseInt(document.getElementById('cfg-questions').value, 10);
+      var numMin = parseInt(document.getElementById('cfg-time').value, 10);
+      if (!numQ || numQ < 1) { showToast('Enter a valid question count'); return; }
+      if (!numMin || numMin < 1) { showToast('Enter a valid time limit'); return; }
+
+      var shuffled = allQuestions.slice().sort(function() { return Math.random() - 0.5; });
+      examQuestions = shuffled.slice(0, Math.min(numQ, shuffled.length));
+      secondsLeft   = numMin * 60;
+      examStartSecs = numMin * 60;
+
+      renderExamQuestions();
+      updateTimer();
+      updateAnsweredCount();
+
+      document.getElementById('view-config').style.display = 'none';
+      document.getElementById('view-exam').style.display   = '';
+      window.scrollTo(0, 0);
+
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    // ---- Timer ---------------------------------------------------------------
+    function tick() {
+      secondsLeft--;
+      updateTimer();
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        showToast('Time is up — submitting exam');
+        setTimeout(function() { submitExam(true); }, 1200);
+      }
+    }
+
+    function updateTimer() {
+      var h = Math.floor(secondsLeft / 3600);
+      var m = Math.floor((secondsLeft % 3600) / 60);
+      var s = secondsLeft % 60;
+      var display = h > 0
+        ? h + ':' + pad(m) + ':' + pad(s)
+        : m + ':' + pad(s);
+      var el = document.getElementById('exam-timer');
+      el.textContent = display;
+      el.className = 'exam-timer' +
+        (secondsLeft <= 60  ? ' timer-danger'  :
+         secondsLeft <= 300 ? ' timer-warning' : '');
+    }
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    // ---- Render exam ---------------------------------------------------------
+    function renderExamQuestions() {
+      var wrap = document.getElementById('exam-questions-wrap');
+      wrap.innerHTML = '';
+      examQuestions.forEach(function(q, idx) {
+        wrap.appendChild(buildExamCard(q, idx));
+      });
+      wrap.addEventListener('change', updateAnsweredCount);
+    }
+
+    function buildExamCard(q, idx) {
+      var card = document.createElement('div');
+      card.className = 'q-card';
+      card.setAttribute('data-id', q.id);
+
+      var hdr = document.createElement('div');
+      hdr.className = 'q-card-header';
+      hdr.innerHTML = '<span class="q-label-text">Question ' + (idx + 1) + '</span>';
+      card.appendChild(hdr);
+
+      var body = document.createElement('div');
+      body.className = 'q-card-body';
+
+      var qText = document.createElement('div');
+      qText.className = 'qa-question';
+      qText.textContent = q.question;
+      body.appendChild(qText);
+
+      var opts = document.createElement('div');
+      opts.className = 'qa-options';
+      var inputType = q.type === 'multiple' ? 'checkbox' : 'radio';
+      q.options.forEach(function(opt) {
+        var lbl = document.createElement('label');
+        lbl.innerHTML =
+          '<input type="' + inputType + '" name="q_' + q.id + '" value="' + opt.key + '">' +
+          '<span><strong>' + opt.key + '.</strong> ' + escHtml(opt.text) + '</span>';
+        opts.appendChild(lbl);
+      });
+      body.appendChild(opts);
+      card.appendChild(body);
+      return card;
+    }
+
+    function updateAnsweredCount() {
+      var total    = examQuestions.length;
+      var answered = 0;
+      examQuestions.forEach(function(q) {
+        if (document.querySelectorAll('input[name="q_' + q.id + '"]:checked').length > 0) answered++;
+      });
+      document.getElementById('exam-answered').textContent = answered + ' / ' + total + ' answered';
+      var pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+      document.getElementById('exam-bar-fill').style.width = pct + '%';
+    }
+
+    // ---- Submit --------------------------------------------------------------
+    function submitExam(autoSubmit) {
+      if (!autoSubmit) {
+        var unanswered = examQuestions.filter(function(q) {
+          return document.querySelectorAll('input[name="q_' + q.id + '"]:checked').length === 0;
+        }).length;
+        var msg = unanswered > 0
+          ? unanswered + ' question' + (unanswered !== 1 ? 's' : '') + ' unanswered. Submit anyway?'
+          : 'Submit exam? You cannot change answers after submitting.';
+        if (!confirm(msg)) return;
+      }
+
+      clearInterval(timerInterval);
+
+      var correct = 0;
+      var results = examQuestions.map(function(q) {
+        var selected = Array.from(document.querySelectorAll('input[name="q_' + q.id + '"]:checked'))
+          .map(function(i) { return i.value.toUpperCase(); }).sort();
+        var corrects = q.correct.map(function(c) { return c.toUpperCase(); }).sort();
+        var isCorrect = selected.length > 0 &&
+          selected.length === corrects.length &&
+          selected.every(function(s, i) { return s === corrects[i]; });
+        if (isCorrect) correct++;
+        return { q: q, selected: selected, corrects: corrects, isCorrect: isCorrect };
+      });
+
+      var total  = examQuestions.length;
+      var pct    = Math.round((correct / total) * 100);
+      var passed = pct >= PASS_PCT;
+      var timeTaken = examStartSecs - secondsLeft;
+
+      showResults(correct, total, pct, passed, timeTaken, results);
+    }
+
+    // ---- Results -------------------------------------------------------------
+    function showResults(correct, total, pct, passed, timeTaken, results) {
+      var wrong = total - correct;
+      var hh = Math.floor(timeTaken / 3600);
+      var mm = Math.floor((timeTaken % 3600) / 60);
+      var ss = timeTaken % 60;
+      var timeStr = hh > 0
+        ? hh + 'h ' + mm + 'm ' + ss + 's'
+        : mm + 'm ' + ss + 's';
+
+      document.getElementById('res-cert-sub').textContent =
+        correct + ' / ' + total + ' correct · ' + timeStr;
+
+      document.getElementById('results-summary').innerHTML =
+        '<div class="results-score-wrap">' +
+          '<div class="results-score-pct ' + (passed ? 'passed' : 'failed') + '">' + pct + '%</div>' +
+          '<div class="results-score-label">' + (passed ? 'PASSED' : 'FAILED') + '</div>' +
+          '<div class="results-score-sub">Pass mark: ' + PASS_PCT + '%</div>' +
+        '</div>' +
+        '<div class="results-stats">' +
+          '<div class="results-stat">' +
+            '<div class="results-stat-val correct-text">' + correct + '</div>' +
+            '<div class="results-stat-name">Correct</div>' +
+          '</div>' +
+          '<div class="results-stat">' +
+            '<div class="results-stat-val wrong-text">' + wrong + '</div>' +
+            '<div class="results-stat-name">Wrong</div>' +
+          '</div>' +
+          '<div class="results-stat">' +
+            '<div class="results-stat-val">' + total + '</div>' +
+            '<div class="results-stat-name">Questions</div>' +
+          '</div>' +
+          '<div class="results-stat">' +
+            '<div class="results-stat-val">' + timeStr + '</div>' +
+            '<div class="results-stat-name">Time taken</div>' +
+          '</div>' +
+        '</div>';
+
+      var wrap = document.getElementById('results-questions-wrap');
+      wrap.innerHTML = '';
+      results.forEach(function(r, idx) {
+        wrap.appendChild(buildResultCard(r, idx));
+      });
+
+      document.getElementById('view-exam').style.display    = 'none';
+      document.getElementById('view-results').style.display = '';
+      window.scrollTo(0, 0);
+    }
+
+    function buildResultCard(r, idx) {
+      var card = document.createElement('div');
+      card.className = 'q-card';
+
+      var hdr = document.createElement('div');
+      hdr.className = 'q-card-header ' + (r.isCorrect ? 'result-correct' : 'result-wrong');
+      hdr.innerHTML =
+        '<span class="q-label-text">Question ' + (idx + 1) +
+          ' <span class="result-badge"><svg viewBox="0 0 24 24"><use href="' +
+          (r.isCorrect ? '#ico-check' : '#ico-x') + '"/></svg></span>' +
+        '</span>';
+      card.appendChild(hdr);
+
+      var body = document.createElement('div');
+      body.className = 'q-card-body';
+
+      var qText = document.createElement('div');
+      qText.className = 'qa-question';
+      qText.textContent = r.q.question;
+      body.appendChild(qText);
+
+      var opts = document.createElement('div');
+      opts.className = 'qa-options';
+      r.q.options.forEach(function(opt) {
+        var lbl = document.createElement('label');
+        var key = opt.key.toUpperCase();
+        var isCorrect  = r.corrects.indexOf(key) !== -1;
+        var isSelected = r.selected.indexOf(key) !== -1;
+        var cls = isCorrect ? 'correct-option' : (isSelected ? 'wrong-option' : '');
+        lbl.className = cls;
+        lbl.innerHTML =
+          '<input type="' + (r.q.type === 'multiple' ? 'checkbox' : 'radio') +
+          '" disabled' + (isSelected ? ' checked' : '') + '>' +
+          '<span><strong>' + opt.key + '.</strong> ' + escHtml(opt.text) + '</span>';
+        opts.appendChild(lbl);
+      });
+      body.appendChild(opts);
+
+      var ansBlock = document.createElement('div');
+      ansBlock.className = 'qa-answerexp visible';
+      var yourAnswer = r.selected.length > 0 ? r.selected.join(', ') : '(not answered)';
+      ansBlock.innerHTML =
+        '<div class="answer-correct-label">Correct: <span class="correct-answer-letter">' + r.corrects.join(', ') + '</span>' +
+        (r.selected.length > 0 && !r.isCorrect
+          ? ' &nbsp;·&nbsp; Your answer: <span style="color:var(--wrong-text);font-weight:700">' + yourAnswer + '</span>'
+          : '') + '</div>' +
+        '<div class="qa_explanation">' + escHtml(r.q.explanation) + '</div>';
+      body.appendChild(ansBlock);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    function retakeExam() {
+      clearInterval(timerInterval);
+      document.getElementById('view-results').style.display = 'none';
+      document.getElementById('view-config').style.display  = '';
+      window.scrollTo(0, 0);
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>

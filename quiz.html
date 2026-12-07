@@ -108,6 +108,10 @@
 
   <div id="toast"></div>
 
+  <button id="btn-top" class="btn-back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+    <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
   <!-- SVG icon defs (reusable check / x for result badges) -->
   <svg style="display:none">
     <symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
@@ -179,6 +183,21 @@
       applyAllSavedResults();
       updateStats();
       updateProgressBar();
+      scrollToLastAnswered();
+    }
+
+    function scrollToLastAnswered() {
+      var lastIdx = -1;
+      orderedQuestions.forEach(function(q, idx) {
+        if (progress[q.id]) lastIdx = idx;
+      });
+      if (lastIdx < 0) return;
+      var cards = document.querySelectorAll('.q-card');
+      if (cards[lastIdx]) {
+        setTimeout(function() {
+          cards[lastIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 150);
+      }
     }
 
     function buildCard(q, idx) {
@@ -476,6 +495,11 @@
       localStorage.setItem('fcpwa_flags_' + certSlug, JSON.stringify(flagged));
       if (showFlaggedOnly) applyFilters();
     }
+
+    // ---- Back to top ----------------------------------------------------------
+    window.addEventListener('scroll', function() {
+      document.getElementById('btn-top').classList.toggle('visible', window.scrollY > 500);
+    });
   </script>
 </body>
 </html>

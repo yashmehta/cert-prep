@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform App Builder — Study Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .tab-active { background-color: #0176d3; color: #ffffff; box-shadow: 0 4px 14px rgba(1,118,211,0.35); }
+    .subtab-active { border-bottom: 3px solid #0176d3; color: #0176d3; font-weight: 700; }
+    details[open] summary .chevron { transform: rotate(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Back to App bar -->
+  <div id="app-nav-bar" style="background:#0070d2;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:999">
+    <a id="back-link" href="#" onclick="goBack()" style="color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer">
+      <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Quiz
+    </a>
+    <span style="color:rgba(255,255,255,0.75);font-size:12px;font-weight:500">Study Guide</span>
+  </div>
+
+  <header class="bg-gradient-to-r from-[#032d60] via-[#014486] to-[#0176d3] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">Platform App Builder — Comprehensive Study Hub</h1>
+          <p class="text-[11px] sm:text-xs text-sky-200">60 Qs · Pass: 63% (38/60) · Aligned with Salesforce Trailmix &amp; Official Exam Guide</p>
+        </div>
+      </div>
+      <nav class="flex overflow-x-auto no-scrollbar gap-1.5 mt-2.5 pt-2 border-t border-white/15" id="domain-tabs">
+        <button onclick="switchDomain('fundamentals')" id="dtab-fundamentals" class="dtab-btn tab-active whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">1. Fundamentals (23%)</button>
+        <button onclick="switchDomain('datamodel')" id="dtab-datamodel" class="dtab-btn bg-white/10 hover:bg-white/20 text-white whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">2. Data Model (22%)</button>
+        <button onclick="switchDomain('automation')" id="dtab-automation" class="dtab-btn bg-white/10 hover:bg-white/20 text-white whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">3. Automation (28%)</button>
+        <button onclick="switchDomain('ui')" id="dtab-ui" class="dtab-btn bg-white/10 hover:bg-white/20 text-white whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">4. UI (17%)</button>
+        <button onclick="switchDomain('deployment')" id="dtab-deployment" class="dtab-btn bg-white/10 hover:bg-white/20 text-white whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">5. Deploy (10%)</button>
+        <button onclick="switchDomain('cheatsheet')" id="dtab-cheatsheet" class="dtab-btn bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/30 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">⚡ Limits &amp; Traps</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-4 py-4 sm:py-6 flex-1" id="main-container"></main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <span>Aligned with Official Salesforce Platform App Builder Trailmix &amp; Exam Guide</span>
+      <span>Tip: Master Automation (28%), Fundamentals (23%), and Data Modeling (22%) — together 73% of your score.</span>
+    </div>
+  </footer>
+
+  <script>
+    function goBack() {
+      if (document.referrer) { history.back(); }
+      else {
+        var parts = location.pathname.split('/');
+        var dataIdx = parts.indexOf('data');
+        var slug = dataIdx >= 0 ? parts[dataIdx + 1] : '';
+        location.href = '../../quiz.html' + (slug ? '?cert=' + slug : '');
+      }
+    }
+
+    const curriculum = {
+      fundamentals: {
+        title: "1. Salesforce Fundamentals (23% · ~14 Questions)",
+        trailheadRefs: "Modules: Data Security, Identity Basics, AppExchange Solutions, Reports & Dashboards, Chatter",
+        overview: "Covers the multi-layered security model (Org, Object, Field, Record), declarative vs. programmatic boundaries, AppExchange package architecture, reporting/dashboards, and Chatter collaboration.",
+        subtabs: [
+          {
+            id: "fund-security",
+            label: "Security & Sharing",
+            interactive: {
+              type: "selector",
+              title: "Access Control Diagnostic",
+              prompt: "Click a business requirement to inspect the exact combination of security layers needed:",
+              items: [
+                {
+                  q: "Restrict sensitive fields (SSN, Salary) from Sales Reps while letting them view the rest of the record",
+                  solution: "Field-Level Security (FLS) via Profile or Permission Set",
+                  why: "FLS hides fields across Page Layouts, Related Lists, Search Results, Reports, and APIs. Page Layouts alone only hide fields on the detail page — NOT in reports or search!"
+                },
+                {
+                  q: "OWD is Private. Managers need Read/Write to subordinate records; VP needs Read-Only to ALL records without edit inheritance",
+                  solution: "Role Hierarchy for Managers + Owner-Based Sharing Rule (Read-Only) for VP",
+                  why: "Role Hierarchy automatically grants vertical Read/Write access to managers above owners. To give a VP Read-Only without edit rights, keep them out of the hierarchy above reps and use a Sharing Rule."
+                },
+                {
+                  q: "Grant temporary access to a single confidential Opportunity to a specialist from another department",
+                  solution: "Manual Sharing (or Opportunity Teams)",
+                  why: "Manual Sharing allows the record owner (or someone above them in the Role Hierarchy) to grant one-off Read or Read/Write access via the 'Sharing' button in Lightning."
+                },
+                {
+                  q: "Prevent a user with 'Modify All Data' from editing an Account",
+                  solution: "Cannot be restricted via Sharing/OWD — must remove 'Modify All' permission",
+                  why: "'Modify All' object permission bypasses OWD, Role Hierarchy, and Sharing Rules completely."
+                },
+                {
+                  q: "Block a user from viewing a custom object tab entirely, even if OWD is Public Read/Write",
+                  solution: "Remove 'Read' Object Permission on Profile & Permission Sets",
+                  why: "Object Permissions act as the gatekeeper. If a user lacks 'Read' on the object, OWD and Sharing Rules never evaluate — they have zero access."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "The 4 Layers of Data Access (Funnel Model)",
+                table: {
+                  headers: ["Layer", "Controls", "Key Mechanism", "Rule of Thumb"],
+                  rows: [
+                    ["1. Organization", "Who can log in, when, and from where", "IP Ranges, Login Hours, Password Policies, MFA", "Trusted IPs skip activation; Profile Login IP Ranges block login completely outside range."],
+                    ["2. Object (CRUD)", "Whether a user can Create, Read, Edit, Delete, View All, Modify All", "Profiles (baseline) + Permission Sets / Permission Set Groups (additive)", "Permission Sets ONLY grant access; use Muting Permission Sets inside PSGs to remove permissions."],
+                    ["3. Field (FLS)", "Visibility & Editability of individual fields", "Field-Level Security (Visible / Read-Only)", "Always overrides Page Layout field properties — most restrictive wins between FLS and Layout."],
+                    ["4. Record", "Which specific rows of data a user can see/edit", "OWD → Role Hierarchy → Sharing Rules → Manual Sharing → Teams", "OWD sets the strictest baseline; everything else only OPENS access wider."]
+                  ]
+                }
+              },
+              {
+                heading: "Master-Detail vs. Lookup Impact on Security",
+                bullets: [
+                  "<strong>Master-Detail Child Records:</strong> Do NOT have their own Owner field or OWD setting. Their OWD is always <em>Controlled by Parent</em>. Sharing access (Read-Only vs. Read/Write) is configured on the Master-Detail field definition itself.",
+                  "<strong>Account Child Records (Contact, Opportunity, Case):</strong> Even in Lookup relationships, standard Account children have special OWD options and grant implicit parent Account Read access when a child is shared.",
+                  "<strong>Queue Ownership:</strong> Custom objects, Leads, Cases, Knowledge, and Tasks can be owned by Queues. Queue members (and users above them in the Role Hierarchy) gain access to records owned by the Queue."
+                ]
+              }
+            ]
+          },
+          {
+            id: "fund-reports",
+            label: "Reports, Dashboards & Chatter",
+            interactive: {
+              type: "selector",
+              title: "Reporting & Chatter Scenario Solver",
+              prompt: "Select a reporting or collaboration challenge:",
+              items: [
+                {
+                  q: "Find all Accounts that DO NOT have any Open Opportunities",
+                  solution: "Standard Accounts Report + Cross Filter ('Accounts without Opportunities' + subfilter Stage != Closed)",
+                  why: "TRAP: Creating an 'Accounts with or without Opportunities' Custom Report Type and filtering on Opportunity Stage fails because filtering on child fields turns the outer join into an inner join, hiding Accounts with zero Opportunities!"
+                },
+                {
+                  q: "Display Opportunities, Cases, and Account Activities side-by-side in a single report view",
+                  solution: "Joined Report (up to 5 blocks)",
+                  why: "Joined reports group multiple report types across common fields into side-by-side blocks. Note: Joined reports cannot be used with Bucket Fields or Cross Filters."
+                },
+                {
+                  q: "Allow external legal counsel (no Salesforce CRM license) to collaborate on sensitive deal files in Chatter",
+                  solution: "Enable Customer Invitations + Create a Private (or Unlisted) Chatter Group with 'Allow Customers' checked",
+                  why: "External users get 'Chatter External' licenses and can ONLY join Private or Unlisted groups explicitly enabled for customers. Public groups never allow external users."
+                },
+                {
+                  q: "Allow internal HR employees without Salesforce CRM licenses to view company announcements",
+                  solution: "Assign 'Chatter Free' licenses",
+                  why: "Chatter Free is strictly for internal employees who don't need CRM object/record access."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Report Formats & Key Capabilities",
+                table: {
+                  headers: ["Format", "Structure", "Dashboard Compatible", "Unique Features"],
+                  rows: [
+                    ["Tabular", "Simple flat list of rows", "Only with Row Limit set", "Best for mailing lists and exports; no groupings."],
+                    ["Summary", "Grouped by rows (up to 3 levels) with subtotals", "Full support", "Default when you add a row grouping; supports Summary Formulas."],
+                    ["Matrix", "Grouped by both rows AND columns (grid)", "Full support", "Compare metrics across two dimensions (e.g., Rep vs. Month)."],
+                    ["Joined", "Up to 5 report blocks sharing common fields", "Supported", "Compare unrelated child objects of the same parent (e.g., Cases + Opps per Account)."]
+                  ]
+                }
+              },
+              {
+                heading: "Dynamic Dashboards & Running Users",
+                bullets: [
+                  "<strong>Standard Dashboard:</strong> Runs under a single specified <em>Running User</em>. Every viewer sees data according to that Running User's permissions — even if the viewer normally couldn't see those records!",
+                  "<strong>Dynamic Dashboard:</strong> Runs as the <em>Logged-In User</em>. Every viewer sees only their own data. <em>Limitation: Dynamic Dashboards cannot be scheduled for automated email refresh.</em>",
+                  "<strong>Bucket Fields:</strong> Categorize report records on the fly (e.g., grouping Deal Amount into Small, Medium, Large) without creating a custom formula field on the object."
+                ]
+              }
+            ]
+          },
+          {
+            id: "fund-declarative",
+            label: "Declarative vs. Code & AppExchange",
+            sections: [
+              {
+                heading: "Clicks (Declarative) vs. Code (Programmatic) Decision Boundary",
+                table: {
+                  headers: ["Choose Declarative When...", "Choose Programmatic When..."],
+                  rows: [
+                    ["Validating single-record or parent-field conditions (Validation Rules)", "Validating against complex queries across unrelated objects or custom duplicate checks"],
+                    ["Calculating values from same record or parent (Formula Fields)", "Performing complex recursive calculations or looping over large datasets"],
+                    ["Automating record updates, emails, approvals, guided screens (Flow / Approval Process)", "Handling complex multi-object rollback transactions or custom web services/webhooks"],
+                    ["Tailoring Lightning pages with conditional field visibility (Dynamic Forms)", "Building rich custom client-side UI widgets or specialized visualizers (LWC)"]
+                  ]
+                }
+              },
+              {
+                heading: "AppExchange & Identity Basics",
+                bullets: [
+                  "<strong>AppExchange:</strong> Always check edition compatibility, reviews, and whether a package is <em>Managed</em> (upgradeable, namespace-protected) vs. <em>Unmanaged</em> (editable source code, cannot be upgraded). <strong>Always install in a Sandbox first.</strong>",
+                  "<strong>SAML:</strong> XML-based Single Sign-On for enterprise identity providers (Okta, Azure AD).",
+                  "<strong>OAuth 2.0:</strong> Token-based authorization allowing external/mobile apps to access Salesforce data without sharing passwords.",
+                  "<strong>OpenID Connect:</strong> Authentication layer on top of OAuth 2.0."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      datamodel: {
+        title: "2. Data Modeling & Management (22% · ~13 Questions)",
+        trailheadRefs: "Modules: Data Modeling, Schema Builder, Data Management, Duplicate Management, Salesforce Connect",
+        overview: "Focuses on relationship types, Many-to-Many junction objects, field type conversion risks, Schema Builder limitations, Data Import Wizard vs. Data Loader, Duplicate Management, Custom Metadata Types vs. Custom Settings.",
+        subtabs: [
+          {
+            id: "dm-relationships",
+            label: "Relationships & Conversions",
+            interactive: {
+              type: "selector",
+              title: "Relationship & Conversion Troubleshooter",
+              prompt: "Click a data modeling scenario to verify rules and edge cases:",
+              items: [
+                {
+                  q: "You try to convert a Lookup field on Task_Item__c to Master-Detail, but the option is greyed out",
+                  solution: "Populate the Lookup field on ALL existing Task_Item__c records first",
+                  why: "Master-Detail requires every child record to have a parent (no orphan records). Also check that the child object doesn't already have 2 Master-Detail relationships."
+                },
+                {
+                  q: "You try to convert a Master-Detail relationship back into a Lookup, and Salesforce blocks it",
+                  solution: "Delete any Roll-Up Summary fields on the parent object that summarize this child",
+                  why: "Roll-Up Summary fields are only supported on Master-Detail relationships. Even deleted Roll-Up Summary fields sitting in the Recycle Bin must be permanently erased first!"
+                },
+                {
+                  q: "In a Many-to-Many Junction Object (2 Master-Details), which parent controls record ownership?",
+                  solution: "The Primary Master (the first Master-Detail relationship created on the junction object)",
+                  why: "The first Master-Detail created becomes the Primary Master (controls Owner, Sharing inheritance, and tab color/theme). The second becomes the Secondary Master."
+                },
+                {
+                  q: "Need to link a Salesforce Account to real-time Order rows stored in an external SAP system via OData",
+                  solution: "External Object + Indirect Lookup Relationship",
+                  why: "An Indirect Lookup links a child External Object to a standard/custom Salesforce parent using a custom Unique External ID field on the Salesforce parent."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Complete Relationship Comparison Matrix",
+                table: {
+                  headers: ["Feature", "Lookup", "Master-Detail", "Hierarchical (User only)", "External / Indirect Lookup"],
+                  rows: [
+                    ["Max per Object", "Up to 40", "Up to 2", "1 (User object only)", "Included in relationship limits"],
+                    ["Child Ownership", "Independent Owner field", "Inherited from Master", "N/A", "External system"],
+                    ["Delete Behavior", "Clear field (default), Don't allow, or Cascade", "Cascade Delete (deletes children)", "N/A", "External system controls"],
+                    ["Roll-Up Summaries", "Not supported natively", "Supported (COUNT, SUM, MIN, MAX)", "Not supported", "Not supported"],
+                    ["Required on Child?", "Optional (can be made required)", "Always Required", "Optional", "Optional"]
+                  ]
+                }
+              },
+              {
+                heading: "Field Data Type Conversion Traps",
+                bullets: [
+                  "<strong>Safe Conversions:</strong> Text → Picklist, Auto-Number → Text, Picklist → Multi-Select Picklist.",
+                  "<strong>Data Loss Risks:</strong> Text Area (Long) → Text (truncates beyond 255 chars); Multi-Select Picklist → Picklist (can lose values); Number/Currency → Text (loses numeric formatting).",
+                  "<strong>Blocked Conversions:</strong> Cannot convert fields into Formula, Roll-Up Summary, or Encrypted fields. Cannot convert existing fields into Auto-Number (except Text → Auto-Number).",
+                  "<strong>Global Picklist Value Sets:</strong> Share a single list of picklist values across multiple objects. Values are restricted by default so users/API cannot insert unapproved values."
+                ]
+              }
+            ]
+          },
+          {
+            id: "dm-tools",
+            label: "Data Import & Schema Builder",
+            sections: [
+              {
+                heading: "Data Import Wizard vs. Data Loader",
+                table: {
+                  headers: ["Capability", "Data Import Wizard", "Data Loader"],
+                  rows: [
+                    ["Record Limit", "Up to 50,000 records per load", "Up to 5,000,000 records (or Bulk API)"],
+                    ["Supported Objects", "Accounts, Contacts, Leads, Solutions, Campaign Members, ALL Custom Objects", "ALL Standard and Custom Objects (including Opportunities, Cases, Products)"],
+                    ["Operations", "Insert, Update, Upsert", "Insert, Update, Upsert, Delete, Hard Delete, Export, Export All"],
+                    ["Automation Bypass", "Checkbox option to bypass Workflow Rules and Processes", "Does NOT bypass automation automatically"],
+                    ["Scheduling", "Manual browser upload only", "Supports Command Line Interface (CLI) for scheduled loads"]
+                  ]
+                }
+              },
+              {
+                heading: "Schema Builder & Duplicate Management",
+                bullets: [
+                  "<strong>Schema Builder Post-Creation Rule:</strong> When you create fields in Schema Builder, fields are <strong>NOT added to Page Layouts</strong> and <strong>Field-Level Security is hidden</strong> for all profiles by default. You must manually expose FLS and add fields to layouts.",
+                  "<strong>Matching Rules:</strong> Define the matching algorithm (Exact vs. Fuzzy match on Name, Email, Phone, Address) to identify potential duplicates.",
+                  "<strong>Duplicate Rules:</strong> Define the action taken when a match occurs (Allow with Alert + Report, or Block save). You can activate multiple Duplicate Rules per object."
+                ]
+              }
+            ]
+          },
+          {
+            id: "dm-metadata",
+            label: "Custom Metadata & Settings",
+            interactive: {
+              type: "selector",
+              title: "Configuration Storage Scenario Solver",
+              prompt: "Click a scenario to identify the right configuration tool:",
+              items: [
+                {
+                  q: "Store Tax Rate tables (State → Rate) that need to be deployed to Production via Change Set and accessed in Validation Rules",
+                  solution: "Custom Metadata Types",
+                  why: "Custom Metadata Types are fully deployable via Change Sets and Packages — their records travel with deployments. Custom Settings data records are NOT deployable via Change Sets (only the object definition is)."
+                },
+                {
+                  q: "Store a user-level preference (e.g., default dashboard) that should automatically resolve to User first, then Profile, then Org",
+                  solution: "Hierarchy Custom Setting",
+                  why: "Hierarchy Custom Settings auto-resolve to the most specific level (User > Profile > Org). Perfect for feature flags, user preferences, and org-wide configuration values accessible via formula fields."
+                },
+                {
+                  q: "Store Product Code → Discount Rate mappings that must be version-controlled and distributed in a managed package",
+                  solution: "Custom Metadata Types",
+                  why: "Custom Metadata Types are packageable in Managed Packages (definition AND records). Custom Settings data records are NOT included in packages."
+                },
+                {
+                  q: "Store a simple key-value lookup list (e.g., Country Code → Dial Prefix) accessed only in Apex code",
+                  solution: "List Custom Setting",
+                  why: "List Custom Settings are accessed by key name in Apex and are good for simple lookup tables. However, they are not deployable via Change Sets and are not accessible in formula fields."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Custom Metadata Types vs Custom Settings — Key Differences",
+                table: {
+                  headers: ["Feature", "Custom Metadata Type", "Hierarchy Custom Setting", "List Custom Setting"],
+                  rows: [
+                    ["Deployable via Change Sets", "✓ Yes — records AND definition", "✗ No — definition only", "✗ No — definition only"],
+                    ["Accessible in Formulas & Validation Rules", "✓ Yes", "✓ Yes (Hierarchy type)", "✗ No (Apex/Flow only)"],
+                    ["Includable in Managed Packages", "✓ Yes (definition + records)", "✗ Definition only", "✗ Definition only"],
+                    ["Auto-Hierarchy Resolution", "✗ No", "✓ User → Profile → Org", "✗ No (key-based lookup)"],
+                    ["Data Storage", "App Setup storage (not data storage)", "App Setup storage", "App Setup storage"],
+                    ["Best For", "Config tables, mappings, feature flags deployed across orgs", "Per-user/profile preferences, org-wide toggles", "Simple key-value lists used in Apex only"]
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      automation: {
+        title: "3. Business Logic & Process Automation (28% · ~17 Questions)",
+        trailheadRefs: "Modules: Formulas & Validations, Roll-Up Summary Fields, Approval Processes, Screen Flow Distribution, Which Automation Tool to Use",
+        overview: "The single largest domain. Know Formula functions, Roll-Up Summary constraints, Validation Rule logic, Approval Process steps/locking, Record-Triggered Flow (Before vs. After Save), and Flow bulkification. Note: Process Builder is being retired — Salesforce has announced all automation should migrate to Flow. It may still appear on the exam but prefer Flow in answers.",
+        subtabs: [
+          {
+            id: "auto-flows",
+            label: "Flow Builder & Order of Execution",
+            interactive: {
+              type: "selector",
+              title: "Automation Tool Selector",
+              prompt: "Click a business automation scenario to pick the optimal design:",
+              items: [
+                {
+                  q: "Set a default Tier field on an Account based on Annual Revenue when the Account is created or edited",
+                  solution: "Before-Save Record-Triggered Flow (Fast Field Updates)",
+                  why: "Before-Save Flows execute prior to database commit and are ~10x faster than After-Save Flows. Simply assign values to $Record — NEVER add an Update Records element!"
+                },
+                {
+                  q: "When Opportunity Stage = 'Closed Won', update parent Account Type, create an Onboarding Task, and post to Chatter",
+                  solution: "After-Save Record-Triggered Flow (Actions & Related Records)",
+                  why: "Updating other records (Account), creating child records (Task), and executing actions (Chatter Post, Email Alert) require an After-Save Flow."
+                },
+                {
+                  q: "Route a Quote for sequential approval by Sales Manager then VP Finance, and lock the record from edits",
+                  solution: "Approval Process with 2 Sequential Steps & Record Lock",
+                  why: "Approval Processes natively lock records upon submission, support multi-step sequential/unanimous routing, delegated approvers, and email/Chatter approval responses."
+                },
+                {
+                  q: "Guide call center agents through a dynamic troubleshooting script that creates a Case at the end",
+                  solution: "Screen Flow embedded on the Lightning Record Page or Utility Bar",
+                  why: "Only Screen Flows support interactive UI screens, user input fields, conditional component visibility, and branching user navigation."
+                },
+                {
+                  q: "Run a nightly batch job every Sunday at 2:00 AM to flag stale Opportunities older than 90 days",
+                  solution: "Schedule-Triggered Flow",
+                  why: "Schedule-Triggered Flows run on a defined frequency (Once, Daily, Weekly) against a filtered batch of records automatically."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Salesforce Order of Execution (Exam-Critical Sequence)",
+                bullets: [
+                  "<strong>1. System Validation:</strong> Checks required fields, field formats, and max field lengths.",
+                  "<strong>2. Before-Save Record-Triggered Flows:</strong> Fast field updates on <code>$Record</code>.",
+                  "<strong>3. Before Apex Triggers:</strong> Custom Apex before triggers execute.",
+                  "<strong>4. Custom Validation Rules:</strong> All custom Validation Rules run.",
+                  "<strong>5. Duplicate Rules:</strong> Checks for duplicate records.",
+                  "<strong>6. Save to Database (Uncommitted):</strong> Record receives a Salesforce ID, not yet committed.",
+                  "<strong>7. After Apex Triggers:</strong> Custom Apex after triggers execute.",
+                  "<strong>8. Assignment Rules & Auto-Response Rules:</strong> Lead/Case assignment and email auto-responses.",
+                  "<strong>9. After-Save Record-Triggered Flows:</strong> Related record updates, emails, Chatter posts.",
+                  "<strong>10. Escalation Rules & Entitlement Rules:</strong> Case escalation timers.",
+                  "<strong>11. Parent Roll-Up Summary Calculations:</strong> Updates parent Master-Detail Roll-Up fields (triggers parent save cycle!).",
+                  "<strong>12. Database Commit & Post-Commit Logic:</strong> Commits all DML to DB and sends emails."
+                ]
+              },
+              {
+                heading: "Flow Bulkification & Governor Limit Rules",
+                bullets: [
+                  "<strong>Golden Rule of Loops:</strong> NEVER place DML elements (<em>Get Records, Create Records, Update Records, Delete Records</em>) inside a <em>Loop</em> element. Doing so hits the 100 SOQL / 150 DML governor limit.",
+                  "<strong>Correct Bulk Pattern:</strong> Inside the Loop, use an <em>Assignment</em> element to modify a single Record Variable, then use a second Assignment (<code>Add</code> operator) to add it to a <em>Record Collection Variable</em>. After the loop ends, execute a single <em>Update/Create Records</em> element on the Collection."
+                ]
+              }
+            ]
+          },
+          {
+            id: "auto-formulas",
+            label: "Formulas, Roll-Ups & Validation Rules",
+            sections: [
+              {
+                heading: "Essential Formula Functions Cheat Sheet",
+                table: {
+                  headers: ["Function", "Syntax & Purpose", "Common Exam Trap"],
+                  rows: [
+                    ["ISPICKVAL()", "<code>ISPICKVAL(StageName, 'Closed Won')</code>", "Picklists cannot be compared with <code>=</code> directly unless wrapped in <code>TEXT(StageName) = 'Closed Won'</code>."],
+                    ["ISBLANK() vs. ISNULL()", "<code>ISBLANK(Description)</code>", "Always prefer <code>ISBLANK()</code> — it works on both Text and Number fields. <code>ISNULL()</code> fails on Text fields!"],
+                    ["ISCHANGED() & PRIORVALUE()", "<code>ISCHANGED(Discount__c)</code>", "Available in Validation Rules and Record-Triggered Flows, NOT in standard Formula Fields."],
+                    ["REGEX()", "<code>REGEX(SSN__c, '[0-9]{3}-[0-9]{2}-[0-9]{4}')</code>", "Validates text patterns like zip codes, phone formats inside Validation Rules."],
+                    ["VLOOKUP()", "<code>VLOOKUP(field_to_return, field_on_lookup_obj, lookup_value)</code>", "Only works in Validation Rules (not Formula Fields) and only against Custom Objects or Custom Metadata Types."]
+                  ]
+                }
+              },
+              {
+                heading: "Validation Rule Logic & Roll-Up Summary Constraints",
+                bullets: [
+                  "<strong>Validation Rule Formula Logic:</strong> A Validation Rule blocks the save when the formula evaluates to <strong>TRUE</strong>. Always write the condition that represents <em>bad/invalid data</em>. Example: Require Reason if Status is Escalated — <code>ISPICKVAL(Status, 'Escalated') &amp;&amp; ISBLANK(Reason__c)</code>.",
+                  "<strong>Roll-Up Summary Filter Restrictions:</strong> Roll-Up Summary fields only exist on Master-Detail parents (plus Account → Opportunity). Their filter criteria <strong>CANNOT</strong> use relative dates (<code>TODAY()</code>, <code>THIS FISCAL YEAR</code>), cross-object formula fields, or non-deterministic formulas."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      ui: {
+        title: "4. User Interface (17% · ~10 Questions)",
+        trailheadRefs: "Modules: Lightning Experience Customization, Lightning App Builder, Dynamic Forms & Visibility Rules, Screen Flow Distribution",
+        overview: "Covers Lightning App Builder page types, Dynamic Forms and Component Visibility Rules, Page Layouts vs. Compact Layouts, Global vs. Object-Specific Quick Actions, Custom Buttons/Links, and LWC/Aura exposure.",
+        subtabs: [
+          {
+            id: "ui-appbuilder",
+            label: "Lightning App Builder & Dynamic Forms",
+            interactive: {
+              type: "selector",
+              title: "Lightning UI & Action Selector",
+              prompt: "Click a UI customization goal to see the declarative solution:",
+              items: [
+                {
+                  q: "Show 5 extra fields on an Opportunity page ONLY when Stage is 'Closed Lost' and User Profile is 'Sales Manager'",
+                  solution: "Upgrade Record Detail to Dynamic Forms + Field/Section Visibility Rules",
+                  why: "Dynamic Forms eliminate the need to maintain dozens of Record Types and Page Layouts just to hide or show fields conditionally."
+                },
+                {
+                  q: "Agents need to log a new Bug record from a Case page with Case Subject and Account pre-populated",
+                  solution: "Object-Specific 'Create a Record' Quick Action on Case + Predefined Field Values",
+                  why: "Object-Specific Quick Actions automatically inherit parent record context and allow formula-driven Predefined Field Values."
+                },
+                {
+                  q: "Give Sales Reps one-click access to a Quick Note Screen Flow from anywhere in the Sales Console",
+                  solution: "Add the Screen Flow to the App's Utility Bar (App Manager)",
+                  why: "Utility Bar items persist across every tab in a Lightning App, making them ideal for calculators, notes, and quick flows."
+                },
+                {
+                  q: "Customize the 5 key fields shown at the very top of a Lightning Record Page and on Mobile lookup cards",
+                  solution: "Compact Layout",
+                  why: "Compact Layouts control the Highlights Panel at the top of desktop record pages and record preview cards in the Salesforce Mobile App."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Page Layouts vs. Lightning Record Pages vs. Dynamic Forms",
+                table: {
+                  headers: ["Feature", "Controlled By", "Key Exam Distinction"],
+                  rows: [
+                    ["Page Layout", "Profile + Record Type", "Controls Related Lists, Classic/Standard Buttons, Mobile & Lightning Actions, and fallback Detail fields."],
+                    ["Lightning Record Page", "Org Default, App Default, or App + Record Type + Profile", "Controls component layout, tabs, accordions, Related List Quick Links, and component visibility."],
+                    ["Dynamic Forms", "Field & Section Visibility Rules on Lightning Record Page", "Breaks Record Detail into individual Field components with rule-based visibility — replaces Record Detail component."],
+                    ["Dynamic Actions", "Action Visibility Rules on Highlights Panel", "Show/hide Quick Actions and standard buttons dynamically based on record fields, user permissions, or device."]
+                  ]
+                }
+              },
+              {
+                heading: "Buttons, Links, Actions & Custom Components",
+                bullets: [
+                  "<strong>Global Quick Actions:</strong> Created in Setup → Global Actions; added to Global Publisher Layout. No parent record relationship (e.g., Log a Call, New Lead).",
+                  "<strong>Custom Buttons & Links:</strong> <em>Detail Page Link</em> (Custom Links section), <em>Detail Page Button</em> (Highlights Panel), <em>List Button</em> (List Views/Related Lists — supports multi-record selection).",
+                  "<strong>Custom LWC in App Builder:</strong> Developer must set <code>&lt;isExposed&gt;true&lt;/isExposed&gt;</code> and specify <code>&lt;target&gt;</code> tags (e.g., <code>lightning__RecordPage</code>, <code>lightning__AppPage</code>) in the component's <code>.js-meta.xml</code> file."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      deployment: {
+        title: "5. App Deployment (10% · ~6 Questions)",
+        trailheadRefs: "Modules: Org Development Model, Salesforce DX, Application Lifecycle Management, Change Sets & Packages",
+        overview: "Focuses on Application Lifecycle Management (ALM), choosing the right Sandbox environment, Outbound/Inbound Change Set rules, Validation/Quick Deploy, and Managed vs. Unmanaged Packages.",
+        subtabs: [
+          {
+            id: "dep-alm",
+            label: "Sandboxes, Change Sets & Packages",
+            interactive: {
+              type: "selector",
+              title: "Deployment & Sandbox Troubleshooter",
+              prompt: "Click a release management scenario to verify the best practice:",
+              items: [
+                {
+                  q: "After deploying new custom fields via Change Set, Production users report they cannot see the fields anywhere",
+                  solution: "Include the relevant Profiles or Permission Sets in the Change Set (or configure FLS manually)",
+                  why: "Field-Level Security (FLS) is ONLY deployed if the Profiles or Permission Sets are also added to that Change Set; otherwise, new fields default to hidden."
+                },
+                {
+                  q: "You want to deploy changes during a short maintenance window without waiting 45 minutes for Apex tests",
+                  solution: "Validate the Inbound Change Set ahead of time, then use 'Quick Deploy'",
+                  why: "Once an Inbound Change Set passes validation (including required Apex tests), Salesforce allows a 'Quick Deploy' within 10 days (240 hours) without re-running tests."
+                },
+                {
+                  q: "Select sandboxes for: (A) Individual dev work, (B) Team integration testing, (C) UAT with real production data",
+                  solution: "(A) Developer Sandbox, (B) Developer Pro Sandbox, (C) Full Sandbox",
+                  why: "Developer (200MB, 1-day refresh) for solo dev; Developer Pro (1GB, 1-day refresh) for integration/QA; Partial Copy (5GB, 5-day refresh, sample data) for training/light UAT; Full (full data replica, 29-day refresh) for full UAT & load testing."
+                },
+                {
+                  q: "You need to delete 3 obsolete custom fields in Production using a Change Set",
+                  solution: "Change Sets CANNOT delete components — delete manually or use Metadata API / Salesforce CLI (destructiveChanges.xml)",
+                  why: "Change Sets are strictly additive/updative for metadata. They cannot rename or delete components in the target org."
+                }
+              ]
+            },
+            sections: [
+              {
+                heading: "Sandbox Comparison Matrix",
+                table: {
+                  headers: ["Sandbox Type", "Data Included", "Storage", "Refresh Interval", "Primary Use Case"],
+                  rows: [
+                    ["Developer", "Metadata only", "200 MB", "1 day", "Individual developer coding and declarative build"],
+                    ["Developer Pro", "Metadata only", "1 GB", "1 day", "Team integration testing, QA, and data loading tests"],
+                    ["Partial Copy", "Metadata + sample records via Sandbox Template", "5 GB", "5 days", "User training, functional testing with realistic data subset"],
+                    ["Full", "Exact copy: Metadata + ALL Production data", "Same as Production", "29 days", "Full User Acceptance Testing (UAT), staging, and load testing"]
+                  ]
+                }
+              },
+              {
+                heading: "Change Sets & Packaging Rules",
+                bullets: [
+                  "<strong>Deployment Connections:</strong> Change Sets only work between orgs affiliated with the same Production org. Inbound connections must be explicitly authorized in the receiving org.",
+                  "<strong>Cloning Change Sets:</strong> Once an Outbound Change Set is uploaded, it becomes locked. To add forgotten components, Clone the Outbound Change Set and upload the new version.",
+                  "<strong>Unmanaged vs. Managed Packages:</strong> <em>Unmanaged Packages</em> transfer open, editable metadata (no upgrades, no namespace). <em>Managed Packages</em> protect IP, enforce a unique namespace, and allow vendors to push version upgrades."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      cheatsheet: {
+        title: "⚡ High-Yield Governor Limits & Exam Traps Reference",
+        trailheadRefs: "Cross-Domain Exam Traps from All 5 Superbadges & Trailmix Modules",
+        overview: "Rapid-fire review of hard Salesforce platform limits and the classic multiple-choice distractors used on the Platform App Builder exam.",
+        subtabs: [
+          {
+            id: "cs-limits",
+            label: "Numbers, Limits & Top Traps",
+            sections: [
+              {
+                heading: "Must-Know Numbers & Limits",
+                table: {
+                  headers: ["Feature", "Hard Limit / Rule", "Exam Context"],
+                  rows: [
+                    ["Master-Detail Relationships", "Max 2 per custom object", "Standard objects can NEVER be on the detail side of a Master-Detail relationship."],
+                    ["Lookup Relationships", "Max 40 per object", "Supports self-lookups (except on User, which uses Hierarchical)."],
+                    ["Roll-Up Summary Fields", "Max 25 per object (up to 40)", "Only available on Master-Detail parents (and Account summarizing Opportunities)."],
+                    ["Cross-Object Formula Span", "Up to 10 relationships upward", "Can traverse child → parent → grandparent, never parent → child."],
+                    ["External IDs", "Max 25 per object", "Supported ONLY on Text, Number, Email, and Auto-Number fields."],
+                    ["Data Import Wizard", "Max 50,000 records", "Does NOT support Opportunities or Cases; use Data Loader (up to 5M)."],
+                    ["Report Groupings", "Up to 3 row groupings (Summary) / 2 row + 2 column (Matrix)", "Joined reports support up to 5 blocks."],
+                    ["Dashboard Components", "Up to 20 components per Dashboard", "Dynamic Dashboards cannot be scheduled for refresh."],
+                    ["Custom Metadata Type Records", "Up to 200 records per object (default)", "Deployable via Change Sets; Custom Settings data records are not."]
+                  ]
+                }
+              },
+              {
+                heading: "Top 13 Exam Traps — Eliminate These Distractors!",
+                bullets: [
+                  "<strong>Trap 1 — Page Layout Security:</strong> Making a field 'Read-Only' or 'Hidden' on a Page Layout does NOT secure it. Users can still see/edit it via Reports, List Views, Global Search, and APIs. Always use <strong>Field-Level Security (FLS)</strong>.",
+                  "<strong>Trap 2 — Permission Sets Restricting Access:</strong> Permission Sets and Sharing Rules can <em>never</em> take away access. To restrict access, tighten OWD or Profile permissions first.",
+                  "<strong>Trap 3 — Cross Filters vs. 'With or Without' Report Types:</strong> To find parent records with <em>NO</em> qualifying child records, use a <strong>Cross Filter</strong>, not a 'with or without' custom report type filtered on child fields.",
+                  "<strong>Trap 4 — Public Chatter Groups for Customers:</strong> External users can <em>only</em> be invited to <strong>Private</strong> or <strong>Unlisted</strong> groups with 'Allow Customers' checked — never Public groups.",
+                  "<strong>Trap 5 — Schema Builder Visibility:</strong> Fields created in Schema Builder are hidden from all profiles (FLS) and omitted from Page Layouts by default.",
+                  "<strong>Trap 6 — Lookup to Master-Detail Conversion:</strong> Fails unless 100% of existing child records already have a parent record populated.",
+                  "<strong>Trap 7 — Master-Detail to Lookup Conversion:</strong> Fails if any Roll-Up Summary field exists on the parent (even in the Deleted Fields bin!).",
+                  "<strong>Trap 8 — Validation Rule Direction:</strong> Validation Rules trigger an error when the formula evaluates to <strong>TRUE</strong> (write the formula for the invalid condition).",
+                  "<strong>Trap 9 — Relative Dates in Roll-Up Summaries:</strong> Roll-Up Summary filters cannot use <code>TODAY()</code>, <code>THIS YEAR</code>, or cross-object formulas.",
+                  "<strong>Trap 10 — Update Records in Before-Save Flow:</strong> Never use an <em>Update Records</em> element in a Before-Save Flow — simply assign values to <code>$Record</code>.",
+                  "<strong>Trap 11 — DML Inside Flow Loops:</strong> Never put Get/Create/Update/Delete elements inside a Flow Loop; collect into a Record Collection Variable and perform DML after the loop.",
+                  "<strong>Trap 12 — Change Sets & FLS:</strong> Deploying new fields via Change Set leaves them hidden in Production unless Profiles or Permission Sets are included in the Change Set.",
+                  "<strong>Trap 13 — Custom Metadata vs Custom Settings Deployability:</strong> Custom Metadata Type <em>records</em> deploy via Change Sets. Custom Setting <em>data</em> does NOT — only the object definition deploys. Never choose Custom Settings when the question mentions deploying config data."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // ---- Render engine -------------------------------------------------------
+    let activeDomain = 'fundamentals';
+    let activeSubtabIndex = 0;
+
+    function switchDomain(domainKey) {
+      activeDomain = domainKey;
+      activeSubtabIndex = 0;
+      document.querySelectorAll('.dtab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        if (!btn.id.includes('cheatsheet')) btn.classList.add('bg-white/10', 'hover:bg-white/20');
+      });
+      const activeBtn = document.getElementById('dtab-' + domainKey);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('bg-white/10', 'hover:bg-white/20');
+      renderDomain();
+    }
+
+    function switchSubtab(idx) {
+      activeSubtabIndex = idx;
+      renderDomain();
+    }
+
+    function renderDomain() {
+      const domain = curriculum[activeDomain];
+      const subtab = domain.subtabs[activeSubtabIndex];
+      const container = document.getElementById('main-container');
+
+      let subtabsHtml = '';
+      if (domain.subtabs.length > 1) {
+        subtabsHtml = `<div class="flex overflow-x-auto no-scrollbar gap-4 border-b border-slate-200 mb-5">
+          ${domain.subtabs.map((st, idx) => `
+            <button onclick="switchSubtab(${idx})" class="whitespace-nowrap pb-2.5 text-xs sm:text-sm transition-colors ${idx === activeSubtabIndex ? 'subtab-active' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+              ${st.label}
+            </button>`).join('')}
+        </div>`;
+      }
+
+      let interactiveHtml = '';
+      if (subtab.interactive) {
+        interactiveHtml = `
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 mb-5">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="bg-blue-100 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Tap to Reveal</span>
+              <h3 class="text-sm sm:text-lg font-bold text-slate-900">${subtab.interactive.title}</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mb-3.5">${subtab.interactive.prompt}</p>
+            <div class="space-y-2.5">
+              ${subtab.interactive.items.map((item, i) => `
+                <details class="group rounded-xl border border-slate-200 bg-slate-50/60 open:bg-white open:border-blue-500 open:shadow-sm transition-all" ${i === 0 ? 'open' : ''}>
+                  <summary class="flex items-start justify-between gap-3 p-3.5 cursor-pointer list-none select-none text-xs sm:text-sm font-semibold text-slate-800 group-open:text-blue-900">
+                    <span class="leading-snug">${item.q}</span>
+                    <svg class="chevron w-4 h-4 text-slate-400 group-open:text-blue-600 shrink-0 mt-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                  </summary>
+                  <div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 bg-slate-900 text-white rounded-b-xl">
+                    <div class="text-[10px] uppercase tracking-wider text-sky-400 font-bold mb-0.5">Solution</div>
+                    <div class="text-xs sm:text-sm font-bold text-white mb-1">${item.solution}</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${item.why}</p>
+                  </div>
+                </details>`).join('')}
+            </div>
+          </section>`;
+      }
+
+      const sectionsHtml = subtab.sections.map(sec => {
+        if (sec.table) {
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${sec.heading}</h3>
+              </div>
+              <div class="md:hidden divide-y divide-slate-200">
+                ${sec.table.rows.map(row => `
+                  <div class="p-3.5 space-y-1.5">
+                    <div class="text-xs font-extrabold text-blue-900">${row[0]}</div>
+                    ${row.slice(1).map((cell, idx) => `
+                      <div class="text-xs text-slate-700 leading-relaxed">
+                        <span class="font-semibold text-slate-500">${sec.table.headers[idx + 1]}:</span> ${cell}
+                      </div>`).join('')}
+                  </div>`).join('')}
+              </div>
+              <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                      ${sec.table.headers.map(h => `<th class="py-3 px-4 font-bold">${h}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${sec.table.rows.map(row => `
+                      <tr class="hover:bg-blue-50/30 transition-colors">
+                        ${row.map((cell, ci) => `<td class="py-3 px-4 align-top ${ci === 0 ? 'font-semibold text-slate-900' : 'text-slate-700'}">${cell}</td>`).join('')}
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>`;
+        }
+        if (sec.bullets) {
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 mb-5">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3">${sec.heading}</h3>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                ${sec.bullets.map(b => `
+                  <li class="flex items-start gap-2">
+                    <span class="text-blue-600 font-bold mt-0.5 shrink-0">▪</span>
+                    <span>${b}</span>
+                  </li>`).join('')}
+              </ul>
+            </section>`;
+        }
+        return '';
+      }).join('');
+
+      container.innerHTML = `
+        <div class="mb-4">
+          <div class="text-[11px] font-semibold text-blue-600 mb-0.5">${domain.trailheadRefs}</div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">${domain.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">${domain.overview}</p>
+        </div>
+        ${subtabsHtml}${interactiveHtml}${sectionsHtml}`;
+    }
+
+    switchDomain('fundamentals');
+  </script>
+</body>
+</html>

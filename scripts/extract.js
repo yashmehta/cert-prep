@@ -110,20 +110,24 @@ function processCert(certDir, certSlug) {
   const metaFile = path.join(certDir, 'meta.json');
   const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : {};
 
+  const studyGuideFile = path.join(certDir, 'study-guide.html');
+  const hasStudyGuide = fs.existsSync(studyGuideFile);
+
   const output = {
     slug: certSlug,
     name: meta.name || slugToTitle(certSlug),
     description: meta.description || '',
     total: questions.length,
+    studyGuide: hasStudyGuide,
     extractedAt: new Date().toISOString(),
     questions
   };
 
   const outFile = path.join(certDir, 'questions.json');
   fs.writeFileSync(outFile, JSON.stringify(output, null, 2));
-  console.log(`  [ok] ${certSlug} — ${questions.length} questions → ${path.relative(process.cwd(), outFile)}`);
+  console.log(`  [ok] ${certSlug} — ${questions.length} questions → ${path.relative(process.cwd(), outFile)}${hasStudyGuide ? ' [study guide]' : ''}`);
 
-  return { slug: certSlug, name: output.name, description: output.description, total: questions.length };
+  return { slug: certSlug, name: output.name, description: output.description, total: questions.length, studyGuide: hasStudyGuide };
 }
 
 function run() {

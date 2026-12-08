@@ -1,4 +1,4 @@
-const CACHE_NAME = 'certprep-v4';
+const CACHE_NAME = 'certprep-v5';
 
 const PRECACHE = [
   './',

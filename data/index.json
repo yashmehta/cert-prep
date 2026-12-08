@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-06T19:09:53.989Z",
+  "updatedAt": "2026-12-08T14:58:28.484Z",
   "certs": [
     {
       "slug": "platform-app-builder",
       "name": "Platform App Builder",
       "description": "",
-      "total": 175
+      "total": 175,
+      "studyGuide": true
     }
   ]
 }

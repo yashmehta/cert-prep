@@ -20,6 +20,18 @@ function clearCertProgress(certSlug) {
   localStorage.removeItem(storageKey(certSlug));
 }
 
+function loadWrongHistory(certSlug) {
+  try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'wronghist_' + certSlug) || '{}'); } catch(e) { return {}; }
+}
+
+function saveWrongHistory(certSlug, history) {
+  try { localStorage.setItem(STORAGE_PREFIX + 'wronghist_' + certSlug, JSON.stringify(history)); } catch(e) {}
+}
+
+function clearWrongHistory(certSlug) {
+  localStorage.removeItem(STORAGE_PREFIX + 'wronghist_' + certSlug);
+}
+
 function getTheme() {
   return localStorage.getItem('fcpwa_theme') || 'light';
 }
@@ -27,8 +39,7 @@ function getTheme() {
 function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('fcpwa_theme', theme);
-  const btn = document.getElementById('dark-toggle');
-  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  // icon swap handled per-page
 }
 
 function initTheme() {

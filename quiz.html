@@ -57,9 +57,14 @@
         </button>
       </div>
 
-      <button class="btn-toolbar" id="btn-wrong" onclick="toggleWrongFilter()" title="Show only incorrect answers">
+      <button class="btn-toolbar" id="btn-wrong" onclick="toggleWrongFilter()" title="Show only incorrect answers from this session">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
         <span>Wrong only</span>
+      </button>
+
+      <button class="btn-toolbar" id="btn-past-wrong" onclick="togglePastWrongFilter()" title="Review questions you have ever answered wrong">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Past wrongs</span>
       </button>
 
       <button class="btn-toolbar" id="btn-flagged" onclick="toggleFlagFilter()" title="Show bookmarked questions">
@@ -130,6 +135,8 @@
     var flagged          = {};
     var showWrongOnly    = false;
     var showFlaggedOnly  = false;
+    var showPastWrong    = false;
+    var wrongHistory     = {};
 
     // ---- Boot -----------------------------------------------------------------
     initTheme();
@@ -150,8 +157,10 @@
           document.getElementById('cert-sub').textContent   = data.total + ' questions · personal study use only';
           allQuestions     = data.questions;
           orderedQuestions = allQuestions.slice();
-          progress = loadCertProgress(certSlug);
-          flagged  = JSON.parse(localStorage.getItem('fcpwa_flags_' + certSlug) || '{}');
+          progress     = loadCertProgress(certSlug);
+          flagged      = JSON.parse(localStorage.getItem('fcpwa_flags_' + certSlug) || '{}');
+          wrongHistory = loadWrongHistory(certSlug);
+          migrateWrongHistory();
           rebuildScoreFromProgress();
           renderAll();
           if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
@@ -160,6 +169,18 @@
           document.getElementById('cert-title').textContent = 'Could not load questions';
           document.getElementById('cert-sub').textContent   = 'Run a local server: python3 -m http.server 3000';
         });
+    }
+
+    // ---- Migration ------------------------------------------------------------
+    function migrateWrongHistory() {
+      var dirty = false;
+      Object.keys(progress).forEach(function(qId) {
+        if (!progress[qId].isCorrect && !wrongHistory[qId]) {
+          wrongHistory[qId] = true;
+          dirty = true;
+        }
+      });
+      if (dirty) saveWrongHistory(certSlug, wrongHistory);
     }
 
     // ---- Dark mode ------------------------------------------------------------
@@ -304,6 +325,12 @@
         updateProgressBar();
         progress[q.id] = { selected: selected, corrects: corrects, isCorrect: isCorrect };
         saveCertProgress(certSlug, progress);
+        if (isCorrect) {
+          delete wrongHistory[q.id];
+        } else {
+          wrongHistory[q.id] = true;
+        }
+        saveWrongHistory(certSlug, wrongHistory);
       }
 
       corrects.forEach(function(letter) {
@@ -402,18 +429,20 @@
     function applyFilters() {
       document.querySelectorAll('.q-card').forEach(function(card) {
         var qId = card.getAttribute('data-id');
-        var matchWrong = !showWrongOnly  || (progress[qId] && !progress[qId].isCorrect);
-        var matchFlag  = !showFlaggedOnly || flagged[qId];
-        card.classList.toggle('hidden', !(matchWrong && matchFlag));
+        var matchWrong     = !showWrongOnly    || (progress[qId] && !progress[qId].isCorrect);
+        var matchFlag      = !showFlaggedOnly  || flagged[qId];
+        var matchPastWrong = !showPastWrong    || wrongHistory[qId];
+        card.classList.toggle('hidden', !(matchWrong && matchFlag && matchPastWrong));
       });
       updateStats();
     }
 
     function toggleWrongFilter() {
       showWrongOnly = !showWrongOnly;
-      showFlaggedOnly = false;
+      showFlaggedOnly = false; showPastWrong = false;
       document.getElementById('btn-wrong').classList.toggle('active', showWrongOnly);
       document.getElementById('btn-flagged').classList.remove('active');
+      document.getElementById('btn-past-wrong').classList.remove('active');
       applyFilters();
       if (showWrongOnly) {
         var cnt = document.querySelectorAll('.q-card:not(.hidden)').length;
@@ -423,13 +452,29 @@
 
     function toggleFlagFilter() {
       showFlaggedOnly = !showFlaggedOnly;
-      showWrongOnly = false;
+      showWrongOnly = false; showPastWrong = false;
       document.getElementById('btn-flagged').classList.toggle('active', showFlaggedOnly);
       document.getElementById('btn-wrong').classList.remove('active');
+      document.getElementById('btn-past-wrong').classList.remove('active');
       applyFilters();
       if (showFlaggedOnly) {
         var cnt = document.querySelectorAll('.q-card:not(.hidden)').length;
         showToast(cnt + ' flagged question' + (cnt !== 1 ? 's' : ''));
+      }
+    }
+
+    function togglePastWrongFilter() {
+      showPastWrong = !showPastWrong;
+      showWrongOnly = false; showFlaggedOnly = false;
+      document.getElementById('btn-past-wrong').classList.toggle('active', showPastWrong);
+      document.getElementById('btn-wrong').classList.remove('active');
+      document.getElementById('btn-flagged').classList.remove('active');
+      applyFilters();
+      if (showPastWrong) {
+        var cnt = document.querySelectorAll('.q-card:not(.hidden)').length;
+        showToast(cnt === 0
+          ? 'No past wrong answers yet'
+          : cnt + ' question' + (cnt !== 1 ? 's' : '') + ' to review');
       }
     }
 
@@ -474,15 +519,16 @@
 
     // ---- Reset ----------------------------------------------------------------
     function resetScore() {
-      if (!confirm('Reset all progress for this certification? This cannot be undone.')) return;
+      if (!confirm('Reset session progress? Your past wrong answers list will be kept.')) return;
       scoreCorrect = 0; scoreWrong = 0;
       progress = {};
       clearCertProgress(certSlug);
       updateScoreboard();
       updateProgressBar();
       hideAll();
-      showWrongOnly = false; showFlaggedOnly = false;
+      showWrongOnly = false; showFlaggedOnly = false; showPastWrong = false;
       document.getElementById('btn-wrong').classList.remove('active');
+      document.getElementById('btn-past-wrong').classList.remove('active');
       document.getElementById('btn-flagged').classList.remove('active');
       applyFilters();
       showToast('Progress cleared');
